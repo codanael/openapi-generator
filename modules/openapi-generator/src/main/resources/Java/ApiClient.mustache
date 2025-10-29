@@ -67,7 +67,12 @@ import {{invokerPackage}}.auth.OAuth;
 {{>generatedAnnotation}}
 
 public class ApiClient{{#jsr310}} extends JavaTimeFormatter{{/jsr310}} {
+{{#caseInsensitiveRequestHeaders}}
+  protected Map<String, String> defaultHeaderMap = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
+{{/caseInsensitiveRequestHeaders}}
+{{^caseInsensitiveRequestHeaders}}
   protected Map<String, String> defaultHeaderMap = new HashMap<String, String>();
+{{/caseInsensitiveRequestHeaders}}
   protected Map<String, String> defaultCookieMap = new HashMap<String, String>();
   protected String basePath = "{{{basePath}}}";
   protected List<ServerConfiguration> servers = new ArrayList<ServerConfiguration>({{#servers}}{{#-first}}Arrays.asList(
@@ -762,11 +767,23 @@ public class ApiClient{{#jsr310}} extends JavaTimeFormatter{{/jsr310}} {
     for (Entry<String, String> keyValue : headerParams.entrySet()) {
       builder = builder.header(keyValue.getKey(), keyValue.getValue());
     }
+{{#caseInsensitiveRequestHeaders}}
+    // Case-insensitive header check
+    Map<String, String> headerParamsLowerCase = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
+    headerParamsLowerCase.putAll(headerParams);
+    for (Map.Entry<String,String> keyValue : defaultHeaderMap.entrySet()) {
+      if (!headerParamsLowerCase.containsKey(keyValue.getKey())) {
+        builder = builder.header(keyValue.getKey(), keyValue.getValue());
+      }
+    }
+{{/caseInsensitiveRequestHeaders}}
+{{^caseInsensitiveRequestHeaders}}
     for (Map.Entry<String,String> keyValue : defaultHeaderMap.entrySet()) {
       if (!headerParams.containsKey(keyValue.getKey())) {
         builder = builder.header(keyValue.getKey(), keyValue.getValue());
       }
     }
+{{/caseInsensitiveRequestHeaders}}
 
     for (Entry<String, String> keyValue : cookieParams.entrySet()) {
       builder = builder.cookie(new Cookie(keyValue.getKey(), keyValue.getValue()));

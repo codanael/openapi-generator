@@ -89,7 +89,12 @@ import {{invokerPackage}}.auth.OAuth;
 public class ApiClient{{#jsr310}} extends JavaTimeFormatter{{/jsr310}} {
   protected static final Pattern JSON_MIME_PATTERN = Pattern.compile("(?i)^(application/json|[^;/ \t]+/[^;/ \t]+[+]json)[ \t]*(;.*)?$");
 
+{{#caseInsensitiveRequestHeaders}}
+  protected Map<String, String> defaultHeaderMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+{{/caseInsensitiveRequestHeaders}}
+{{^caseInsensitiveRequestHeaders}}
   protected Map<String, String> defaultHeaderMap = new HashMap<>();
+{{/caseInsensitiveRequestHeaders}}
   protected Map<String, String> defaultCookieMap = new HashMap<>();
   protected String basePath = "{{{basePath}}}";
   protected String userAgent;
@@ -1237,7 +1242,13 @@ public class ApiClient{{#jsr310}} extends JavaTimeFormatter{{/jsr310}} {
     WebTarget target = httpClient.target(targetURL);
 
     // put all headers in one place
+{{#caseInsensitiveRequestHeaders}}
+    Map<String, String> allHeaderParams = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    allHeaderParams.putAll(defaultHeaderMap);
+{{/caseInsensitiveRequestHeaders}}
+{{^caseInsensitiveRequestHeaders}}
     Map<String, String> allHeaderParams = new HashMap<>(defaultHeaderMap);
+{{/caseInsensitiveRequestHeaders}}
     allHeaderParams.putAll(headerParams);
 
     if (authNames != null) {

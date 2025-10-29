@@ -106,7 +106,12 @@ public class ApiClient {
     protected Integer serverIndex = 0;
     protected Map<String, String> serverVariables = null;
     protected boolean debugging = false;
+{{#caseInsensitiveRequestHeaders}}
+    protected Map<String, String> defaultHeaderMap = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
+{{/caseInsensitiveRequestHeaders}}
+{{^caseInsensitiveRequestHeaders}}
     protected Map<String, String> defaultHeaderMap = new HashMap<String, String>();
+{{/caseInsensitiveRequestHeaders}}
     protected Map<String, String> defaultCookieMap = new HashMap<String, String>();
     protected String tempFolderPath = null;
 
@@ -1604,11 +1609,23 @@ public class ApiClient {
         for (Entry<String, String> param : headerParams.entrySet()) {
             reqBuilder.header(param.getKey(), parameterToString(param.getValue()));
         }
+{{#caseInsensitiveRequestHeaders}}
+        // Case-insensitive header check
+        Map<String, String> headerParamsLowerCase = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
+        headerParamsLowerCase.putAll(headerParams);
+        for (Entry<String, String> header : defaultHeaderMap.entrySet()) {
+            if (!headerParamsLowerCase.containsKey(header.getKey())) {
+                reqBuilder.header(header.getKey(), parameterToString(header.getValue()));
+            }
+        }
+{{/caseInsensitiveRequestHeaders}}
+{{^caseInsensitiveRequestHeaders}}
         for (Entry<String, String> header : defaultHeaderMap.entrySet()) {
             if (!headerParams.containsKey(header.getKey())) {
                 reqBuilder.header(header.getKey(), parameterToString(header.getValue()));
             }
         }
+{{/caseInsensitiveRequestHeaders}}
     }
 
     /**
